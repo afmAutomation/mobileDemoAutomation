@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extentreports>
+    <configuration>
+        <theme>DARK</theme>
+        <documentTitle>Mobile automation report</documentTitle>
+        <reportName>Mobile automation report</reportName>
+        <encoding>UTF-8</encoding>
+    </configuration>
+</extentreports>
