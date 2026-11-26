@@ -28,7 +28,7 @@ public class ProductDetailsPage extends BasePage {
 
     private static final Logger logger = LogManager.getLogger(ProductDetailsPage.class);
 
-    public void navigateToProductDetailsPageAndAddToCart (DataTable productQuantityDatatable) throws InterruptedException {
+    public void navigateToProductDetailsPageAndAddToCart (DataTable productQuantityDatatable) {
 
         List<Map<String, String>> productQuantityData = productQuantityDatatable.asMaps(String.class, String.class);
         int productQuantity = Integer.parseInt(productQuantityData.getFirst().get("quantity"));

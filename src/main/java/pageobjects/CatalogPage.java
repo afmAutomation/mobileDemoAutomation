@@ -22,7 +22,7 @@ public class CatalogPage extends BasePage {
 
     private static final Logger logger = LogManager.getLogger(CatalogPage.class);
 
-    public void selectProductFromCatalog (String productName) throws InterruptedException {
+    public void selectProductFromCatalog (String productName) {
 
         waitUntilElementIsVisible(allProductsCatalog);
         Assert.assertTrue(isElementDisplayed(allProductsCatalog), "Products are not displayed in catalog");

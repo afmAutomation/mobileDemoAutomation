@@ -20,6 +20,7 @@ public class DriverManager {
     protected static ThreadLocal<LaunchAppPage> LaunchAppPage = new ThreadLocal<>();
     protected static ThreadLocal<CatalogPage> CatalogPage = new ThreadLocal<>();
     protected static ThreadLocal<ProductDetailsPage> ProductDetailsPage = new ThreadLocal<>();
+    protected static ThreadLocal<CartPage> CartPage = new ThreadLocal<>();
 
     private static final Logger logger = LogManager.getLogger(DriverManager.class);
 
@@ -56,6 +57,7 @@ public class DriverManager {
         LaunchAppPage.set(new LaunchAppPage());
         CatalogPage.set(new CatalogPage());
         ProductDetailsPage.set(new ProductDetailsPage());
+        CartPage.set(new CartPage());
 
     }
 
@@ -74,6 +76,7 @@ public class DriverManager {
         LaunchAppPage.remove();
         CatalogPage.remove();
         ProductDetailsPage.remove();
+        CartPage.remove();
 
     }
 }

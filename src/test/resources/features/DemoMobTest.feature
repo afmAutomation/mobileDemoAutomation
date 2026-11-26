@@ -5,6 +5,7 @@ Feature: Tests for sauce lab demo app
  Scenario: TC01: Select a product from catalog & navigate to cart page
   Given User launches the App
   When User selects "Sauce Labs Backpack (yellow)" product from catalog
-  And User navigates to product details page & add the item to cart
+  And User navigates to product details page & add the item to cart having
   | quantity  |
   | 1         |
+  And User verifies cart page & proceeds to checkout

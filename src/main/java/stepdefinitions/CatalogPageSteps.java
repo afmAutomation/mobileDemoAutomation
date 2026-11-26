@@ -6,7 +6,7 @@ import utils.DriverManager;
 public class CatalogPageSteps extends DriverManager {
 
     @When("User selects {string} product from catalog")
-    public void userSelectsProductFromCatalog (String productName) throws InterruptedException {
+    public void userSelectsProductFromCatalog (String productName) {
         CatalogPage.get().selectProductFromCatalog(productName);
     }
 
