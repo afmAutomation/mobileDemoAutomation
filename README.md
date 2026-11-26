@@ -18,7 +18,7 @@ A mobile automation framework built using Java, Appium, Cucumber, TestNG, and Ma
 MobileApp_Automation/
 │
 ├── src/
-│   ├── apps/                    # Local app files - ignored by Git
+│   ├── apps/                    # app files
 │   │
 │   ├── main/
 │   │   ├── java/
