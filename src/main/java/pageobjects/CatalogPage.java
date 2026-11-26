@@ -31,7 +31,7 @@ public class CatalogPage extends BasePage {
         productNameText = getDynamicElement("text", productName);
         productPriceCatalogElement = getDynamicElement("xpath", "//android.widget.TextView[@text=\"" + productName + "\"]/following-sibling::android.widget.TextView[1]");
         BigDecimal productPriceCatalog = new BigDecimal(productPriceCatalogElement.getText().replaceAll("[^0-9.]", ""));
-        catalogPageDetails.put("totalPrice",String.valueOf(productPriceCatalog));
+        catalogPageDetails.put("productPrice",String.valueOf(productPriceCatalog));
         catalogPageDetails.put("productName",productName);
         selectProduct = getDynamicElement("xpath", "//android.widget.TextView[@text=\"" + productName + "\"]/preceding-sibling::android.widget.ImageView[1]");
         selectProduct.click();
