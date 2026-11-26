@@ -11,8 +11,6 @@ public class LaunchAppPage extends BasePage {
 
     @AndroidFindBy(accessibility = "App logo and name")
     private WebElement appLogoName;
-    @AndroidFindBy(accessibility = "Displays all products of catalog")
-    private WebElement allProductsCatalog;
 
     private static final Logger logger = LogManager.getLogger(LaunchAppPage.class);
 
@@ -23,7 +21,6 @@ public class LaunchAppPage extends BasePage {
         waitUntilElementIsVisible(appLogoName);
         Assert.assertTrue(isElementDisplayed(appLogoName), "App launch failed");
         logger.info("App install & launch successful");
-        waitUntilElementIsVisible(allProductsCatalog);
 
     }
 

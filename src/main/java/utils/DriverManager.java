@@ -18,7 +18,8 @@ public class DriverManager {
     protected static ThreadLocal<AppiumDriver> driver = new ThreadLocal<>();
 
     protected static ThreadLocal<LaunchAppPage> LaunchAppPage = new ThreadLocal<>();
-
+    protected static ThreadLocal<CatalogPage> CatalogPage = new ThreadLocal<>();
+    protected static ThreadLocal<ProductDetailsPage> ProductDetailsPage = new ThreadLocal<>();
 
     private static final Logger logger = LogManager.getLogger(DriverManager.class);
 
@@ -53,6 +54,8 @@ public class DriverManager {
         driver.set(new AndroidDriver(url, options));
 
         LaunchAppPage.set(new LaunchAppPage());
+        CatalogPage.set(new CatalogPage());
+        ProductDetailsPage.set(new ProductDetailsPage());
 
     }
 
@@ -69,6 +72,8 @@ public class DriverManager {
             driver.remove();
         }
         LaunchAppPage.remove();
+        CatalogPage.remove();
+        ProductDetailsPage.remove();
 
     }
 }
