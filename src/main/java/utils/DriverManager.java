@@ -17,7 +17,7 @@ public class DriverManager {
 
     protected static ThreadLocal<AppiumDriver> driver = new ThreadLocal<>();
 
-    protected static ThreadLocal<LaunchAppPage> LaunchAppPage = new ThreadLocal<>();
+    protected static ThreadLocal<LaunchAppAndLoginPage> LaunchAppAndLoginPage = new ThreadLocal<>();
     protected static ThreadLocal<CatalogPage> CatalogPage = new ThreadLocal<>();
     protected static ThreadLocal<ProductDetailsPage> ProductDetailsPage = new ThreadLocal<>();
     protected static ThreadLocal<CartPage> CartPage = new ThreadLocal<>();
@@ -54,7 +54,7 @@ public class DriverManager {
         URL url = new URL("http://127.0.0.1:4723/"); // Appium 2.x default endpoint
         driver.set(new AndroidDriver(url, options));
 
-        LaunchAppPage.set(new LaunchAppPage());
+        LaunchAppAndLoginPage.set(new LaunchAppAndLoginPage());
         CatalogPage.set(new CatalogPage());
         ProductDetailsPage.set(new ProductDetailsPage());
         CartPage.set(new CartPage());
@@ -73,7 +73,7 @@ public class DriverManager {
             driver.get().quit();
             driver.remove();
         }
-        LaunchAppPage.remove();
+        LaunchAppAndLoginPage.remove();
         CatalogPage.remove();
         ProductDetailsPage.remove();
         CartPage.remove();
