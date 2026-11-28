@@ -6,6 +6,8 @@ import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.WebElement;
 import org.testng.Assert;
 import utils.ConfigReader;
+
+import java.math.BigDecimal;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -43,6 +45,26 @@ public class CheckoutPage extends BasePage {
     private WebElement reviewOrderBtn;
     @AndroidFindBy(uiAutomator = "new UiSelector().text(\"Review your order\")")
     private WebElement reviewOrderText;
+    @AndroidFindBy(id = "com.saucelabs.mydemoapp.android:id/titleTV")
+    private WebElement productNameText;
+    @AndroidFindBy(id = "com.saucelabs.mydemoapp.android:id/priceTV")
+    private WebElement productPriceCheckout;
+    @AndroidFindBy(id = "com.saucelabs.mydemoapp.android:id/fullNameTV")
+    private WebElement shippingAddressFullNameText;
+    @AndroidFindBy(id = "com.saucelabs.mydemoapp.android:id/cardNumberTV")
+    private WebElement cardNumberText;
+    @AndroidFindBy(accessibility = "LinkedIn")
+    private WebElement linkedinIcon;
+    @AndroidFindBy(id = "com.saucelabs.mydemoapp.android:id/amountTV")
+    private WebElement deliveryFeeElement;
+    @AndroidFindBy(id = "com.saucelabs.mydemoapp.android:id/itemNumberTV")
+    private WebElement productQuantityText;
+    @AndroidFindBy(id = "com.saucelabs.mydemoapp.android:id/totalAmountTV")
+    private WebElement totalAmountText;
+    @AndroidFindBy(accessibility = "Completes the process of checkout")
+    private WebElement placeOrderBtn;
+    @AndroidFindBy(id = "com.saucelabs.mydemoapp.android:id/thankYouTV")
+    private WebElement thankYouMessage;
 
 
     private static final Logger logger = LogManager.getLogger(CheckoutPage.class);
@@ -90,6 +112,39 @@ public class CheckoutPage extends BasePage {
         waitUntilElementIsVisible(reviewOrderText);
         Assert.assertTrue(isElementDisplayed(reviewOrderText), "Review Order page not displayed properly");
         logger.info("Review Order page displayed properly");
+        String actualProductName = productNameText.getText();
+        String expectedProductName = CartPage.get().cartDetails.get("productName");
+        Assert.assertEquals(actualProductName, expectedProductName, "Mismatch in product name. Expected: " + expectedProductName + ", Actual: " + actualProductName);
+        waitUntilElementIsVisible(productPriceCheckout);
+        BigDecimal actualProductPrice = new BigDecimal(productPriceCheckout.getText().replaceAll("[^0-9.]", ""));
+        BigDecimal expectedProductPrice = new BigDecimal(CartPage.get().cartDetails.get("productPrice"));
+        Assert.assertEquals(actualProductPrice, expectedProductPrice, "Mismatch in product price. Expected: " + expectedProductPrice + ", Actual: " + actualProductPrice);
+        waitUntilElementIsVisible(shippingAddressFullNameText);
+        String actualShippingAddressFullName = shippingAddressFullNameText.getText();
+        String expectedShippingAddressFullName = ConfigReader.getProperty("shippingFullName");
+        Assert.assertEquals(actualShippingAddressFullName, expectedShippingAddressFullName, "Mismatch in Shipping address full name. Expected: " + expectedShippingAddressFullName + ", Actual: " + actualShippingAddressFullName);
+        forLoopSwipe(linkedinIcon, 0.5,0.75,0.5,0.3);
+        waitUntilElementIsVisible(cardNumberText);
+        String actualCardNumber = cardNumberText.getText();
+        String expectedCardNumber = ConfigReader.getProperty("cardNumber");
+        Assert.assertEquals(actualCardNumber, expectedCardNumber, "Mismatch in card number. Expected: " + expectedCardNumber + ", Actual: " + actualCardNumber);
+        waitUntilElementIsVisible(productQuantityText);
+        String actualProductQuantity = productQuantityText.getText();
+        String expectedProductQuantity = CartPage.get().cartDetails.get("productQuantity") + " Items";
+        Assert.assertEquals(actualProductQuantity, expectedProductQuantity, "Mismatch in product quantity. Expected: " + expectedProductQuantity + ", Actual: " + actualProductQuantity);
+
+        //total amount
+
+        waitUntilElementIsVisible(placeOrderBtn);
+        placeOrderBtn.click();
+
+    }
+
+    public void orderPlaced () {
+
+        waitUntilElementIsVisible(thankYouMessage);
+        Assert.assertTrue(isElementDisplayed(thankYouMessage), "Order placed confirmation page & message not displayed properly");
+        logger.info("Order placed confirmation page & message displayed properly");
 
     }
 

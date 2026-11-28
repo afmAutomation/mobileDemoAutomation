@@ -14,3 +14,4 @@ Feature: Tests for sauce lab demo app
   And User enters shipping address & proceeds to payment
   And User enters CC payment details
   And User reviews & places the order
+  Then User verifies order placed confirmation message

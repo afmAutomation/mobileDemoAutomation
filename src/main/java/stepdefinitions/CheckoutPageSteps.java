@@ -1,6 +1,7 @@
 package stepdefinitions;
 
 import io.cucumber.java.en.And;
+import io.cucumber.java.en.Then;
 import utils.DriverManager;
 
 public class CheckoutPageSteps extends DriverManager {
@@ -18,6 +19,11 @@ public class CheckoutPageSteps extends DriverManager {
     @And("User reviews & places the order")
     public void userReviewsAndPlacesOrder () {
         CheckoutPage.get().reviewsAndPlacesOrder();
+    }
+
+    @Then("User verifies order placed confirmation message")
+    public void userVerifiesOrderPlacedMessage () {
+        CheckoutPage.get().orderPlaced();
     }
 
 }
