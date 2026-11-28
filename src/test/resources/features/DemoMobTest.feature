@@ -11,3 +11,6 @@ Feature: Tests for sauce lab demo app
   | quantity  |
   | 1         |
   And User verifies cart page & proceeds to checkout
+  And User enters shipping address & proceeds to payment
+  And User enters CC payment details
+  And User reviews & places the order
