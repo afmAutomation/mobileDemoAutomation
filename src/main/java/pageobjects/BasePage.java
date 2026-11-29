@@ -117,16 +117,6 @@ public class BasePage extends DriverManager {
         }
     }
 
-    public void tapAtCoordinates(int x, int y) {
-        driver.get().executeScript(
-                "mobile: clickGesture",
-                Map.of(
-                        "x", x,
-                        "y", y
-                )
-        );
-    }
-
     public void swipe(int startX, int startY, int endX, int endY) {
 
         PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");

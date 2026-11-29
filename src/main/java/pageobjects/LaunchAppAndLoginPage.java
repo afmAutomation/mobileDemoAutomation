@@ -21,6 +21,8 @@ public class LaunchAppAndLoginPage extends BasePage {
     private WebElement validCredentials;
     @AndroidFindBy(accessibility = "Tap to login with given credentials")
     private WebElement loginBtn;
+    @AndroidFindBy(id = "com.saucelabs.mydemoapp.android:id/enterShippingAddressTV")
+    private WebElement shippingAddressText;
 
     private static final Logger logger = LogManager.getLogger(LaunchAppAndLoginPage.class);
 
@@ -47,6 +49,10 @@ public class LaunchAppAndLoginPage extends BasePage {
 
     public void loginValidCredentials () {
 
+        if (isElementDisplayed(shippingAddressText)) {
+            logger.info("Shipping address page is displayed as the user is already logged in");
+            return;
+        }
         waitUntilElementIsVisible(loginText);
         Assert.assertTrue(isElementDisplayed(loginText), "Login page not displayed");
         logger.info("Login page displayed properly");
