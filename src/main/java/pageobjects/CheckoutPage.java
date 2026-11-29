@@ -132,9 +132,11 @@ public class CheckoutPage extends BasePage {
         String actualProductQuantity = productQuantityText.getText();
         String expectedProductQuantity = CartPage.get().cartDetails.get("productQuantity") + " Items";
         Assert.assertEquals(actualProductQuantity, expectedProductQuantity, "Mismatch in product quantity. Expected: " + expectedProductQuantity + ", Actual: " + actualProductQuantity);
-
-        //total amount
-
+        waitUntilElementIsVisible(deliveryFeeElement);
+        BigDecimal actualTotalPrice = new BigDecimal(totalAmountText.getText().replaceAll("[^0-9.]", ""));
+        BigDecimal deliveryFee = new BigDecimal(deliveryFeeElement.getText().replaceAll("[^0-9.]", ""));
+        BigDecimal expectedTotalPrice = new BigDecimal(CartPage.get().cartDetails.get("totalCartPrice")).add(deliveryFee);
+        Assert.assertEquals(actualTotalPrice, expectedTotalPrice, "Mismatch in Total Price. Expected: " + expectedTotalPrice + ", Actual: " + actualTotalPrice);
         waitUntilElementIsVisible(placeOrderBtn);
         placeOrderBtn.click();
 
