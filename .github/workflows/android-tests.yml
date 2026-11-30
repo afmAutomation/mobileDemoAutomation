@@ -1,0 +1,35 @@
+name: Android emulator tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-android-emulators
+
+jobs:
+  test:
+    runs-on: [self-hosted, Windows, mobile-demo-android]
+    timeout-minutes: 45
+    env:
+      AVD_5554: ${{ vars.AVD_5554 || 'Pixel_8' }}
+      AVD_5556: ${{ vars.AVD_5556 || 'Pixel_9a' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Run Maven tests on both emulators
+        shell: powershell
+        run: .\.github\scripts\run-android-tests.ps1
+      - name: Upload test reports and logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-test-results
+          path: |
+            target/cucumber.*
+            target/SparkReport/
+            target/surefire-reports/
+            logs/
