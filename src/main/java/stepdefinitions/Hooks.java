@@ -1,5 +1,7 @@
 package stepdefinitions;
 
+import com.aventstack.extentreports.ExtentTest;
+import com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
@@ -11,6 +13,14 @@ public class Hooks extends DriverManager {
 
     @Before
     public void setUp(Scenario scenario) throws Exception {
+        String udid = getAssignedDevice().udid();
+        scenario.log("Device: " + udid);
+
+        ExtentTest extentScenario = ExtentCucumberAdapter.getCurrentScenario();
+        if (extentScenario != null) {
+            extentScenario.assignDevice(udid);
+        }
+
         initializeDriver();
     }
 

@@ -12,8 +12,18 @@ import io.appium.java_client.android.options.UiAutomator2Options;
 
 import java.nio.file.Paths;
 import java.time.Duration;
+import java.util.List;
 
 public class DriverManager {
+
+    public record DeviceConfig(String udid, int systemPort) {}
+
+    public static final List<DeviceConfig> DEVICES = List.of(
+            new DeviceConfig("emulator-5556", 8300),
+            new DeviceConfig("emulator-5554", 8301)
+    );
+
+    private static final ThreadLocal<DeviceConfig> assignedDevice = new ThreadLocal<>();
 
     protected static ThreadLocal<AppiumDriver> driver = new ThreadLocal<>();
 
@@ -25,42 +35,63 @@ public class DriverManager {
 
     private static final Logger logger = LogManager.getLogger(DriverManager.class);
 
+    public static void runOnDevice(DeviceConfig device, Runnable scenario) {
+        synchronized (device) {
+            assignedDevice.set(device);
+            try {
+                scenario.run();
+            } finally {
+                assignedDevice.remove();
+            }
+        }
+    }
+
+    protected static DeviceConfig getAssignedDevice() {
+        return assignedDevice.get();
+    }
+
     public static void initializeDriver() throws MalformedURLException {
-        logger.info("Installing App");
+        URL url = new URL("http://127.0.0.1:4723/");
+        DeviceConfig device = getAssignedDevice();
 
-        UiAutomator2Options options = new UiAutomator2Options();
+        try {
+            logger.info("Starting Appium session on {} with systemPort {}",
+                    device.udid(), device.systemPort());
 
-// Device & App Identification
-        options.setPlatformName("Android");
-        options.setPlatformVersion("15");
-        options.setDeviceName("sdk_gphone16k_x86_64");
-        options.setUdid("emulator-5554");
-        String appPath = Paths.get("src", "apps", "mda-2.2.0-25.apk").toAbsolutePath().toString();
-        options.setApp(appPath);
-        options.setAppPackage("com.saucelabs.mydemoapp.android");
-        options.setAppActivity("com.saucelabs.mydemoapp.android.view.activities.SplashActivity");
+            UiAutomator2Options options = new UiAutomator2Options();
+            options.setPlatformName("Android");
+            options.setUdid(device.udid());
+            options.setSystemPort(device.systemPort());
 
-// Permissions & Execution Flags
-        options.setAutoGrantPermissions(true);
-        options.setCapability("appium:enforceXPath1", true);
-        options.setIgnoreHiddenApiPolicyError(true);
+            String appPath = Paths.get("src", "apps", "mda-2.2.0-25.apk")
+                    .toAbsolutePath().toString();
+            options.setApp(appPath);
+            options.setAppPackage("com.saucelabs.mydemoapp.android");
+            options.setAppActivity(
+                    "com.saucelabs.mydemoapp.android.view.activities.SplashActivity");
 
-// Stability Settings (Fixes Socket Hang Up & ADB Offline)
-        options.setSystemPort(8300); // Uses a dedicated port to avoid collisions
-        options.setNewCommandTimeout(Duration.ofSeconds(300));
-        options.setUiautomator2ServerLaunchTimeout(Duration.ofSeconds(60));
-        options.setUiautomator2ServerInstallTimeout(Duration.ofSeconds(60));
+            options.setAutoGrantPermissions(true);
+            options.setCapability("appium:enforceXPath1", true);
+            options.setIgnoreHiddenApiPolicyError(true);
+            options.setNewCommandTimeout(Duration.ofSeconds(300));
+            options.setUiautomator2ServerLaunchTimeout(Duration.ofSeconds(60));
+            options.setUiautomator2ServerInstallTimeout(Duration.ofSeconds(60));
 
-// Initialize Driver
-        URL url = new URL("http://127.0.0.1:4723/"); // Appium 2.x default endpoint
-        driver.set(new AndroidDriver(url, options));
+            driver.set(new AndroidDriver(url, options));
 
-        LaunchAppAndLoginPage.set(new LaunchAppAndLoginPage());
-        CatalogPage.set(new CatalogPage());
-        ProductDetailsPage.set(new ProductDetailsPage());
-        CartPage.set(new CartPage());
-        CheckoutPage.set(new CheckoutPage());
-
+            LaunchAppAndLoginPage.set(new LaunchAppAndLoginPage());
+            CatalogPage.set(new CatalogPage());
+            ProductDetailsPage.set(new ProductDetailsPage());
+            CartPage.set(new CartPage());
+            CheckoutPage.set(new CheckoutPage());
+        } catch (RuntimeException startupFailure) {
+            try {
+                quitDriver();
+            } catch (RuntimeException cleanupFailure) {
+                startupFailure.addSuppressed(cleanupFailure);
+            }
+            throw startupFailure;
+        }
     }
 
     public static AppiumDriver getDriver() {
@@ -68,19 +99,27 @@ public class DriverManager {
     }
 
     public static void quitDriver() {
-        if (driver.get() != null) {
-            logger.info("Uninstalling App");
-            ((AndroidDriver) driver.get()).removeApp("com.saucelabs.mydemoapp.android");
-            logger.info("App uninstall successful");
-            driver.get().quit();
-            driver.remove();
-        }
-        LaunchAppAndLoginPage.remove();
-        CatalogPage.remove();
-        ProductDetailsPage.remove();
-        CartPage.remove();
-        CheckoutPage.remove();
+        AppiumDriver activeDriver = driver.get();
 
+        try {
+            if (activeDriver != null) {
+                try {
+                    logger.info("Uninstalling App");
+                    ((AndroidDriver) activeDriver)
+                            .removeApp("com.saucelabs.mydemoapp.android");
+                    logger.info("App uninstall successful");
+                } finally {
+                    activeDriver.quit();
+                }
+            }
+        } finally {
+            driver.remove();
+            LaunchAppAndLoginPage.remove();
+            CatalogPage.remove();
+            ProductDetailsPage.remove();
+            CartPage.remove();
+            CheckoutPage.remove();
+        }
     }
 }
 
