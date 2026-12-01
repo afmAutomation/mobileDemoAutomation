@@ -1,3 +1,7 @@
+param(
+    [scriptblock]$RunTests = { Invoke-Checked 'mvn.cmd' @('--batch-mode', 'clean', 'test') }
+)
+
 $ErrorActionPreference = 'Stop'
 
 function Invoke-Checked($command, $arguments) {
@@ -87,7 +91,7 @@ try {
         }
     }
 
-    Invoke-Checked 'mvn.cmd' @('--batch-mode', 'clean', 'test')
+    & $RunTests
 } finally {
     if ($appium -and -not $appium.HasExited) {
         Stop-Process -InputObject $appium -ErrorAction SilentlyContinue

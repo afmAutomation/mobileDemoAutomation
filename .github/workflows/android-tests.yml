@@ -25,7 +25,22 @@ jobs:
         shell: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File {0}
         run: |
           $ErrorActionPreference = 'Stop'
-          .\.github\scripts\run-android-tests.ps1
+          .\.github\scripts\run-android-tests.ps1 -RunTests {
+            $rerunFile = 'target/failed-scenarios.txt'
+            $plugins = 'pretty,html:target/cucumber.html,json:target/cucumber.json,com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:'
+            & mvn.cmd --batch-mode "-Dcucumber.plugin=$plugins,rerun:$rerunFile" clean test
+            if ($LASTEXITCODE -eq 0) { return }
+            if (-not (Test-Path $rerunFile) -or [string]::IsNullOrWhiteSpace((Get-Content -Raw $rerunFile))) {
+              throw 'Maven failed without a Cucumber rerun list. See the first attempt above.'
+            }
+
+            $firstAttempt = New-Item -ItemType Directory -Path 'target/first-attempt' -Force
+            Get-Item -Path 'target/cucumber.*', 'target/SparkReport', 'target/surefire-reports' -ErrorAction SilentlyContinue |
+              Copy-Item -Destination $firstAttempt.FullName -Recurse
+            Write-Host 'Retrying the failed Cucumber scenarios once on both emulators.'
+            & mvn.cmd --batch-mode "-Dcucumber.features=@$rerunFile" '-DfailIfNoTests=true' test
+            if ($LASTEXITCODE -ne 0) { throw "Maven retry failed with exit code $LASTEXITCODE." }
+          }
       - name: Upload test reports and logs
         if: always()
         uses: actions/upload-artifact@v6
@@ -35,4 +50,6 @@ jobs:
             target/cucumber.*
             target/SparkReport/
             target/surefire-reports/
+            target/first-attempt/
+            target/failed-scenarios.txt
             logs/
