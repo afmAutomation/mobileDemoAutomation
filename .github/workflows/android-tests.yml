@@ -21,8 +21,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Run Maven tests on both emulators
-        shell: powershell
-        run: .\.github\scripts\run-android-tests.ps1
+        shell: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File {0}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          .\.github\scripts\run-android-tests.ps1
       - name: Upload test reports and logs
         if: always()
         uses: actions/upload-artifact@v6
