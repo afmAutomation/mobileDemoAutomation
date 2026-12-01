@@ -22,14 +22,26 @@ jobs:
         with:
           persist-credentials: false
       - name: Run Maven tests on both emulators
+        timeout-minutes: 35
         shell: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File {0}
         run: |
           $ErrorActionPreference = 'Stop'
           .\.github\scripts\run-android-tests.ps1 -RunTests {
+            function Assert-AppiumMemory {
+              $memoryFailure = Get-ChildItem -Path logs -Filter 'appium.*.log' -File |
+                Select-String -Pattern 'paging file is too small|errno=1455|Failed to allocate initial concurrent mark overflow mark stack' |
+                Select-Object -First 1
+              if ($memoryFailure) {
+                throw 'Windows ran out of commit memory during Appium session setup. See the Appium logs. Free memory or increase the Windows paging file before dispatching another run.'
+              }
+            }
+
             $rerunFile = 'target/failed-scenarios.txt'
             $plugins = 'pretty,html:target/cucumber.html,json:target/cucumber.json,com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:'
-            & mvn.cmd --batch-mode "-Dcucumber.plugin=$plugins,rerun:$rerunFile" clean test
-            if ($LASTEXITCODE -eq 0) { return }
+            & mvn.cmd --batch-mode '-Dmaven.test.failure.ignore=false' "-Dcucumber.plugin=$plugins,rerun:$rerunFile" clean test
+            $firstExit = $LASTEXITCODE
+            Assert-AppiumMemory
+            if ($firstExit -eq 0) { return }
             if (-not (Test-Path $rerunFile) -or [string]::IsNullOrWhiteSpace((Get-Content -Raw $rerunFile))) {
               throw 'Maven failed without a Cucumber rerun list. See the first attempt above.'
             }
@@ -38,8 +50,10 @@ jobs:
             Get-Item -Path 'target/cucumber.*', 'target/SparkReport', 'target/surefire-reports' -ErrorAction SilentlyContinue |
               Copy-Item -Destination $firstAttempt.FullName -Recurse
             Write-Host 'Retrying the failed Cucumber scenarios once on both emulators.'
-            & mvn.cmd --batch-mode "-Dcucumber.features=@$rerunFile" '-DfailIfNoTests=true' test
-            if ($LASTEXITCODE -ne 0) { throw "Maven retry failed with exit code $LASTEXITCODE." }
+            & mvn.cmd --batch-mode '-Dmaven.test.failure.ignore=false' "-Dcucumber.features=@$rerunFile" '-DfailIfNoTests=true' test
+            $retryExit = $LASTEXITCODE
+            Assert-AppiumMemory
+            if ($retryExit -ne 0) { throw "Maven retry failed with exit code $retryExit." }
           }
       - name: Upload test reports and logs
         if: always()
@@ -47,9 +61,6 @@ jobs:
         with:
           name: android-test-results
           path: |
-            target/cucumber.*
             target/SparkReport/
-            target/surefire-reports/
             target/first-attempt/
-            target/failed-scenarios.txt
             logs/
