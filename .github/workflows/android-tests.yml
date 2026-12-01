@@ -47,7 +47,7 @@ jobs:
             }
 
             $firstAttempt = New-Item -ItemType Directory -Path 'target/first-attempt' -Force
-            Get-Item -Path 'target/cucumber.*', 'target/SparkReport', 'target/surefire-reports' -ErrorAction SilentlyContinue |
+            Get-Item -Path 'target/SparkReport' -ErrorAction SilentlyContinue |
               Copy-Item -Destination $firstAttempt.FullName -Recurse
             Write-Host 'Retrying the failed Cucumber scenarios once on both emulators.'
             & mvn.cmd --batch-mode '-Dmaven.test.failure.ignore=false' "-Dcucumber.features=@$rerunFile" '-DfailIfNoTests=true' test
