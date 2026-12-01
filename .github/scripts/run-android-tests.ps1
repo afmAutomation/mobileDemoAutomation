@@ -41,7 +41,7 @@ try {
         if ($connected -match "^$serial\s") { continue }
 
         $startedEmulators[$serial] = Start-Process -FilePath $emulator -PassThru -WindowStyle Hidden `
-            -ArgumentList @('-avd', ('"{0}"' -f $avd), '-port', $port, '-no-window', '-no-audio', '-no-snapshot') `
+            -ArgumentList @('-avd', ('"{0}"' -f $avd), '-port', $port, '-memory', $env:EMULATOR_RAM_MB, '-no-window', '-no-audio', '-no-snapshot') `
             -RedirectStandardOutput "logs/$serial.out.log" -RedirectStandardError "logs/$serial.err.log"
     }
 
@@ -53,6 +53,9 @@ try {
             if ($online) {
                 $boot = & $adb -s $serial shell getprop sys.boot_completed 2>$null
                 if ($boot -eq '1') { break }
+            }
+            if (-not $online -and $startedEmulators.ContainsKey($serial) -and $startedEmulators[$serial].HasExited) {
+                throw "$serial exited during startup. See logs/$serial.err.log and logs/$serial.out.log."
             }
             Start-Sleep -Seconds 3
         } while ((Get-Date) -lt $deadline)

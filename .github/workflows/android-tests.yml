@@ -14,6 +14,7 @@ jobs:
     runs-on: [self-hosted, Windows, mobile-demo-android]
     timeout-minutes: 45
     env:
+      EMULATOR_RAM_MB: ${{ vars.EMULATOR_RAM_MB || '2048' }}
       AVD_5554: ${{ vars.AVD_5554 || 'Pixel_8' }}
       AVD_5556: ${{ vars.AVD_5556 || 'Pixel_9a' }}
     steps:
