@@ -26,7 +26,7 @@ if (-not $sdk) { $sdk = Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
 $env:ANDROID_HOME = $sdk
 $adb = Join-Path $sdk 'platform-tools\adb.exe'
 $emulator = Join-Path $sdk 'emulator\emulator.exe'
-$devices = [ordered]@{ '5554' = $env:AVD_5554; '5556' = $env:AVD_5556 }
+$devices = [ordered]@{ '5556' = $env:AVD_5556 }
 $startedEmulators = @{}
 $appium = $null
 New-Item -ItemType Directory -Path logs -Force | Out-Null

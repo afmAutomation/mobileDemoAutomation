@@ -19,8 +19,8 @@ public class DriverManager {
     public record DeviceConfig(String udid, int systemPort) {}
 
     public static final List<DeviceConfig> DEVICES = List.of(
-            new DeviceConfig("emulator-5556", 8300),
-            new DeviceConfig("emulator-5554", 8301)
+            new DeviceConfig("emulator-5556", 8300)
+//            new DeviceConfig("emulator-5554", 8301)
     );
 
     private static final ThreadLocal<DeviceConfig> assignedDevice = new ThreadLocal<>();
